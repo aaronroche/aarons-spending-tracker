@@ -2,8 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Aaron's Spending Tracker</title>
+  <meta name="claude:search" content="A personal budget and spending tracker dashboard. You import bank transactions or add them by hand, set monthly and per-category limits, get alerts before overspending, see what to cut, log a savings balance to earn streaks, badges and rewards, and ask an AI coach for advice. Charts of spending by category, pace against the limit and savings growth, laid out for phones and foldables.">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Spending">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -12,6 +23,7 @@
     <div>
       <h1>Spending Tracker</h1>
       <p class="sub" id="subtitle">Track spending, stay under your limit, keep saving.</p>
+      <p class="sync" id="sync" role="status"></p>
     </div>
     <div class="topbar-actions">
       <label class="sr" for="month-select">Month</label>
@@ -21,10 +33,10 @@
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" class="tab active" data-tab="overview">Overview</button>
-    <button role="tab" class="tab" data-tab="transactions">Transactions</button>
-    <button role="tab" class="tab" data-tab="savings">Savings</button>
-    <button role="tab" class="tab" data-tab="settings">Budgets &amp; settings</button>
+    <button role="tab" class="tab active" aria-selected="true" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Overview</span></button>
+    <button role="tab" class="tab" aria-selected="false" data-tab="transactions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Transactions</span></button>
+    <button role="tab" class="tab" aria-selected="false" data-tab="savings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Savings</span></button>
+    <button role="tab" class="tab" aria-selected="false" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span><span class="long">Budgets &amp; settings</span><span class="short">Budgets</span></span></button>
   </nav>
 
   <div id="alerts" class="alerts" aria-live="polite"></div>
@@ -69,7 +81,7 @@
         <div id="coach-output" class="coach-output"></div>
         <form id="coach-form" class="coach-form">
           <label class="sr" for="coach-q">Ask the coach</label>
-          <input id="coach-q" placeholder="Ask anything, e.g. How do I save $500 more this month?" autocomplete="off">
+          <input id="coach-q" placeholder="Ask anything, e.g. How do I save $500 more this month?" autocomplete="off" enterkeyhint="send">
           <button class="btn" type="submit">Ask</button>
         </form>
         <button class="btn ghost small" id="coach-refresh" type="button">Get fresh advice</button>
@@ -85,7 +97,7 @@
         <form id="tx-form" class="form">
           <label>Date <input type="date" name="date" required></label>
           <label>Description <input name="desc" placeholder="e.g. Starbucks" required></label>
-          <label>Amount ($) <input type="number" name="amount" step="0.01" min="0.01" required></label>
+          <label>Amount ($) <input type="number" name="amount" step="0.01" min="0.01" inputmode="decimal" required></label>
           <label>Category <select name="category"><option value="">Auto-detect</option></select></label>
           <button class="btn" type="submit">Add</button>
         </form>
@@ -104,13 +116,13 @@
         <h2>Transactions</h2>
         <div class="row">
           <label class="sr" for="tx-search">Search</label>
-          <input id="tx-search" placeholder="Search…">
+          <input id="tx-search" type="search" placeholder="Search…" enterkeyhint="search">
           <label class="sr" for="tx-cat-filter">Category</label>
           <select id="tx-cat-filter"><option value="">All categories</option></select>
         </div>
       </div>
       <p class="card-sub">Change a category and similar transactions will be categorized that way from now on.</p>
-      <div class="table-wrap"><table id="tx-table"><thead><tr>
+      <div class="table-wrap"><table id="tx-table" class="tx-table"><thead><tr>
         <th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th></th>
       </tr></thead><tbody></tbody></table></div>
     </article>
@@ -126,7 +138,7 @@
         <div id="savings-chart" class="chart"></div>
         <form id="snapshot-form" class="form inline">
           <label>Date <input type="date" name="date" required></label>
-          <label>Balance ($) <input type="number" name="balance" step="0.01" min="0" required></label>
+          <label>Balance ($) <input type="number" name="balance" step="0.01" min="0" inputmode="decimal" required></label>
           <button class="btn" type="submit">Log balance</button>
         </form>
       </article>
@@ -143,7 +155,7 @@
         <p class="card-sub">Promise yourself a treat when your savings hit a number, and keep it guilt-free.</p>
         <ul id="rewards" class="rewards"></ul>
         <form id="reward-form" class="form inline">
-          <label>When savings reach ($) <input type="number" name="threshold" min="1" step="1" required></label>
+          <label>When savings reach ($) <input type="number" name="threshold" min="1" step="1" inputmode="numeric" required></label>
           <label>I'll treat myself to <input name="label" placeholder="e.g. Concert tickets" required></label>
           <button class="btn" type="submit">Add reward</button>
         </form>
@@ -188,6 +200,12 @@
     </div>
   </section>
 
+  <div id="dialog" class="dialog" hidden>
+    <div class="dialog-box" role="alertdialog" aria-modal="true" aria-labelledby="dialog-msg">
+      <p id="dialog-msg"></p>
+      <div class="row end"><button class="btn ghost" id="dialog-no" type="button">Cancel</button><button class="btn" id="dialog-yes" type="button">OK</button></div>
+    </div>
+  </div>
   <div id="tooltip" class="tooltip" role="status" hidden></div>
   <div id="toast" class="toast" hidden></div>
 </div>

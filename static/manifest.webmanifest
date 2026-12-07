@@ -1,0 +1,16 @@
+{
+  "name": "Aaron's Spending Tracker",
+  "short_name": "Spending",
+  "description": "Track spending, stay under your limits and keep saving.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f9f9f9",
+  "theme_color": "#191919",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

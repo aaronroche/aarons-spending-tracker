@@ -64,6 +64,35 @@ account in your browser, or create an API key in the Claude Console and set
 `ANTHROPIC_API_KEY`. The coach uses `claude-opus-5-5` by default; set `COACH_MODEL`
 to change it.
 
+## Use it on your phone (including iPhone Duo)
+
+The layout adapts to any width:
+- **Phones, and iPhone Duo folded (5.4" cover screen):** one column with a bottom tab
+  bar, two-up summary tiles and transactions shown as cards.
+- **iPhone Duo unfolded (7.6" inner screen) and tablets:** tabs on top, with charts and
+  cards side by side.
+- **Folding or unfolding:** the layout reflows in place, charts redraw at the new size
+  and you stay on the card you were reading.
+- **Touch:** tap a chart for details, drag along the spending line to scrub through
+  days. Inputs bring up the number keypad and are sized so iPhone doesn't zoom in.
+
+Three ways to get it onto your phone:
+
+1. **claude.ai page (easiest).** Open your private link in Safari or the Claude app.
+   Data is saved to your Claude account, so phone and computer stay in sync, and the AI
+   coach uses Claude with no API key. Alerts show inside the page, not as phone
+   notifications.
+2. **Home Screen app (self-hosted, HTTPS).** Host this app anywhere with HTTPS, open it in
+   Safari, then tap **Share → Add to Home Screen**. It opens full-screen with its own
+   icon, works offline, and after you tap **Enable alerts** it can send spending alerts as
+   iPhone notifications (iOS needs the Home Screen install for that).
+3. **Same Wi-Fi (quick test).** Run `HOST=0.0.0.0 python server.py` and open
+   `http://<your computer's IP>:5000` on your phone. Notifications and offline mode
+   need HTTPS, so they're off in this mode.
+
+Data saved in one browser isn't copied to another automatically (except on the claude.ai
+page). Use **Download backup** and **Restore backup** to move it.
+
 ## Privacy
 
 - Your transactions, budgets and savings history are stored in your browser
@@ -92,5 +121,6 @@ python -m pytest
 | `server.py` | Flask app: serves the dashboard and `/api/coach` (Claude) |
 | `static/index.html` | Page layout |
 | `static/app.js` | Categorization, alerts, cut-down analysis, savings rewards, charts, coach |
-| `static/app.css` | Styles (light and dark mode) |
+| `static/app.css` | Styles (light and dark mode, phone and foldable layouts) |
+| `static/sw.js`, `static/manifest.webmanifest`, `static/icons/` | Home Screen app: offline support, notifications, icons |
 | `tests/test_server.py` | API tests (Claude is mocked) |

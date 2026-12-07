@@ -1,4 +1,4 @@
-.viz-root {
+:root {
   color-scheme: light;
   --page: #f9f9f9;
   --surface-1: #ffffff;
@@ -18,7 +18,7 @@
   --wash: rgba(37, 125, 224, 0.08);
 }
 @media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) .viz-root {
+  :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
     --page: #0b0b0b;
     --surface-1: #191919;
@@ -34,10 +34,25 @@
     --wash: rgba(51, 140, 237, 0.12);
   }
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface-1: #191919;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-soft: #0f4a96;
+  --good-text: #53c556;
+  --wash: rgba(51, 140, 237, 0.12);
+}
 
 * { box-sizing: border-box; }
-html, body { margin: 0; }
-body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+html, body { margin: 0; background: var(--page); }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 .viz-root {
   min-height: 100vh;
   background: var(--page);
@@ -91,7 +106,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid-2 > .card { margin-bottom: 0; }
 .grid-2 { margin-bottom: 16px; }
-@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
@@ -142,7 +157,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 
 .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .pill { font-size: 12px; border: 1px solid var(--border); border-radius: 99px; padding: 2px 10px; color: var(--text-secondary); white-space: nowrap; }
-.coach-output { font-size: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.coach-output { font-size: 14px; }
 .coach-output h3, .coach-output h4 { margin: 12px 0 4px; font-size: 14px; }
 .coach-output ul { padding-left: 18px; margin: 4px 0; }
 .coach-output p { margin: 6px 0; }
@@ -184,3 +199,95 @@ td select { min-height: 30px; padding: 3px 6px; }
 }
 .empty-state { text-align: center; padding: 32px 16px; background: var(--surface-1); border: 1px dashed var(--axis); border-radius: 12px; margin-bottom: 16px; }
 .empty-state .row { justify-content: center; }
+
+/* ---------- phones & foldables ----------
+   Folded iPhone Duo (5.4" cover screen) and other phones: one column with a bottom
+   tab bar. Unfolded (7.6" inner screen) and tablets: tabs on top, cards two-up.
+   Everything flows by width, so folding/unfolding reflows in place. */
+.viz-root {
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-left: max(clamp(12px, 3vw, 32px), env(safe-area-inset-left));
+  padding-right: max(clamp(12px, 3vw, 32px), env(safe-area-inset-right));
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+* { min-width: 0; }
+input, select, .btn, textarea { font-size: 16px; } /* 16px keeps iPhone from zooming into fields */
+input, select, .btn { min-height: 44px; }
+.btn.small { min-height: 36px; font-size: 14px; }
+td select { min-height: 36px; font-size: 15px; }
+.icon-btn { min-width: 44px; min-height: 44px; font-size: 20px; }
+button, .tab, .cat-row, .pt-hit { -webkit-tap-highlight-color: transparent; }
+.tab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.tab svg { display: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab .short { display: none; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.tile .value { font-size: clamp(22px, 6vw, 28px); white-space: nowrap; }
+.chart { touch-action: pan-y; }
+.sync { font-size: 12px; color: var(--text-secondary); margin: 4px 0 0; min-height: 1em; }
+.sync[data-status="error"], .sync[data-status="full"] { color: var(--critical); }
+.topbar-actions { flex-wrap: wrap; }
+.dialog { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); }
+.dialog[hidden] { display: none; }
+.dialog-box { background: var(--surface-1); color: var(--text-primary); border-radius: 14px; padding: 20px; width: 100%; max-width: 420px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+.dialog-box p { margin: 0 0 16px; }
+.row.end { justify-content: flex-end; }
+.btn.danger-solid { background: var(--critical); color: #fff; }
+.tooltip { max-width: min(280px, calc(100vw - 16px)); }
+
+@media (max-width: 640px) {
+  .viz-root { padding-bottom: calc(88px + env(safe-area-inset-bottom)); font-size: 16px; }
+  h1 { font-size: 22px; }
+  .topbar { align-items: stretch; margin-bottom: 12px; }
+  .topbar-actions { width: 100%; }
+  #month-select { flex: 1; }
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; margin: 0; gap: 0; overflow: visible;
+    border: 0; border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+  }
+  .tab { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11px; border-bottom: 0; }
+  .tab.active { border-bottom-color: transparent; }
+  .tab svg { display: block; }
+  .tab .long { display: none; }
+  .tab .short { display: inline; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 12px; }
+  .tile .note { font-size: 12px; }
+  .card { padding: 14px; }
+  .grid-2, .tiles { margin-bottom: 12px; }
+  .grid-2 { gap: 12px; }
+  .alerts { gap: 6px; margin-bottom: 12px; }
+  .alert { font-size: 14px; padding: 10px 12px; }
+  .coach-output { max-height: none; }
+  .form.inline { grid-template-columns: minmax(0, 1fr); }
+  .table-head .row { width: 100%; }
+  .table-head .row > * { flex: 1; }
+  .table-wrap { max-height: none; overflow: visible; }
+  .tx-table thead { display: none; }
+  .tx-table tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; column-gap: 8px; align-items: center;
+    grid-template-areas: "desc amt act" "date cat act"; padding: 8px 0; border-bottom: 1px solid var(--grid);
+  }
+  .tx-table td { border: 0; padding: 2px 0; }
+  .tx-desc { grid-area: desc; font-weight: 600; overflow-wrap: anywhere; }
+  .tx-amt { grid-area: amt; }
+  .tx-act { grid-area: act; }
+  .tx-date { grid-area: date; color: var(--text-secondary); font-size: 13px; }
+  .tx-catcell { grid-area: cat; justify-self: end; }
+  .tx-table tbody tr.tx-total { display: flex; justify-content: space-between; border-bottom: 0; }
+  .tx-table tbody tr.tx-total td:empty { display: none; }
+  .tx-table tbody tr td[colspan] { grid-column: 1 / -1; }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A device that reports two side-by-side screen segments: keep cards off the hinge. */
+@media (horizontal-viewport-segments: 2) {
+  .grid-2 { column-gap: calc(env(viewport-segment-left 1 0, 16px) - env(viewport-segment-right 0 0, 0px) + 16px); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+input[type="file"] { max-width: 100%; width: 100%; font-size: 15px; }
+.toast { pointer-events: none; }

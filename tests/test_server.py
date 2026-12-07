@@ -49,3 +49,12 @@ def test_coach_reports_errors(monkeypatch):
     monkeypatch.setattr(server, "ask_claude", boom)
     res = client().post("/api/coach", json={"summary": {}})
     assert res.status_code == 502 and res.get_json()["source"] == "error"
+
+
+def test_pwa_files_served():
+    c = client()
+    manifest = c.get("/manifest.webmanifest")
+    assert manifest.status_code == 200 and manifest.mimetype == "application/manifest+json"
+    sw = c.get("/sw.js")
+    assert sw.status_code == 200 and sw.headers["Cache-Control"] == "no-cache"
+    assert c.get("/icons/apple-touch-icon.png").status_code == 200

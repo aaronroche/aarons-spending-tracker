@@ -12,6 +12,7 @@ If no Claude credentials are configured, /api/coach answers with
 from __future__ import annotations
 
 import json
+import mimetypes
 import os
 from pathlib import Path
 
@@ -21,6 +22,8 @@ try:
     import anthropic
 except ImportError:  # the dashboard still works without the SDK
     anthropic = None
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 MODEL = os.environ.get("COACH_MODEL", "claude-opus-5-5")
 STATIC_DIR = Path(__file__).parent / "static"
@@ -53,7 +56,11 @@ def create_app() -> Flask:
 
     @app.get("/<path:filename>")
     def static_files(filename: str):
-        return send_from_directory(STATIC_DIR, filename)
+        response = send_from_directory(STATIC_DIR, filename)
+        if filename == "sw.js":
+            # Browsers must always fetch the latest service worker.
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @app.get("/api/config")
     def config():
@@ -133,7 +140,11 @@ app = create_app()
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
+    # HOST=0.0.0.0 makes it reachable from your phone on the same Wi-Fi.
+    host = os.environ.get("HOST", "127.0.0.1")
     print(f"Spending tracker running at http://localhost:{port}")
+    if host != "127.0.0.1":
+        print(f"On your phone (same Wi-Fi), open http://<this computer's IP address>:{port}")
     print("AI coach:", "Claude enabled" if ai_available() else
           "built-in tips (set ANTHROPIC_API_KEY or run `ant auth login` for Claude)")
-    app.run(host="127.0.0.1", port=port, debug=False)
+    app.run(host=host, port=port, debug=False)
