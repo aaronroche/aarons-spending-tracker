@@ -142,7 +142,7 @@ function defaultState() {
     income: { pay: 0, frequency: 'biweekly', salary: 0, deposits: [] },
     plan: null,
     guards: [], strikes: [], guardAuto: true, guardDismissed: [], penaltyMoved: 0,
-    bank: { accounts: [], lastSync: null, errors: [] },
+    bank: { accounts: [], lastSync: null, errors: [], askAgainAfter: 0 },
   };
 }
 function normalize(raw) {
@@ -838,6 +838,18 @@ async function bankLink() {
     toast(e.message || "Couldn't start bank linking.");
   } finally { if (btn) btn.disabled = false; }
 }
+// When bank linking is set up on the server but no bank is linked yet, ask once per
+// visit (and at most every 3 days after "Not now").
+let bankPrompted = false;
+async function promptBankLink() {
+  if (bankPrompted || HAS_CLAUDE || !bankInfo?.configured || (bankInfo.items || []).length) return;
+  if (Date.now() < (Number(state.bank.askAgainAfter) || 0) || !$('#strike').hidden || !$('#dialog').hidden) return;
+  bankPrompted = true;
+  const yes = await ask("Link your bank with Plaid? Your purchases, paychecks and savings balance will sync automatically. You sign in to your bank in Plaid's own secure window: this app never sees your login or your full account or card numbers, and it can't move money.", 'Link with Plaid');
+  if (yes) { bankLink(); return; }
+  state.bank.askAgainAfter = Date.now() + 3 * 86400000; save();
+  toast('No problem. You can link your bank any time under Budgets & settings → Bank accounts.');
+}
 async function bankUnlink(itemId, name) {
   if (!await ask(`Unlink ${name}? Its transactions stay in your dashboard, but no new ones will sync. Plaid's access to the account is revoked.`, 'Unlink', true)) return;
   const { ok, data } = await api('/api/bank/unlink', { item_id: itemId });
@@ -1471,6 +1483,7 @@ async function detectAI() {
     }
   } catch (e) { aiEnabled = false; bankInfo = { configured: false, error: "Couldn't reach the server." }; }
   renderBank(); renderPlan();
+  promptBankLink();
 }
 
 // ---------- CSV import ----------
