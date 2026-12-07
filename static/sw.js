@@ -1,6 +1,6 @@
 // Service worker: lets the dashboard open offline once installed to the Home Screen,
 // and lets iPhone show spending alerts as notifications.
-const CACHE = 'spending-tracker-v2';
+const CACHE = 'spending-tracker-v3';
 const ASSETS = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

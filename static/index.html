@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Aaron's Spending Tracker</title>
-  <meta name="claude:search" content="A personal budget and spending tracker dashboard. You import bank transactions or add them by hand, set monthly and per-category limits, get alerts before overspending, see what to cut, log a savings balance to earn streaks, badges and rewards, and ask an AI coach for advice. Charts of spending by category, pace against the limit and savings growth, laid out for phones and foldables.">
+  <meta name="claude:search" content="A personal budget and spending tracker dashboard. You link your bank, import transactions or add them by hand, enter your pay to get a suggested amount to save each paycheck, set limits on places and habits you spend on often, set monthly and per-category limits, get alerts before overspending, see what to cut, log a savings balance to earn streaks, badges and rewards, and ask an AI coach for advice. Charts of spending by category, pace against the limit and savings growth, laid out for phones and foldables.">
   <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -66,6 +66,36 @@
         <div id="pace-chart" class="chart"></div>
       </article>
     </div>
+
+    <article class="card" id="guards-card">
+      <div class="coach-head">
+        <h2>Spending guards</h2>
+        <span class="pill">Same place &amp; similar purchases</span>
+      </div>
+      <p class="card-sub">Monthly limits on one place (📍) or on a habit across similar places (🔁). Go over one and you get a strike: it's in timeout for the rest of the month, the overage goes into a penalty jar you pay off into savings, your rewards lock until you do, and you lose 100 points.</p>
+      <div id="guards"></div>
+      <div id="guard-suggestions"></div>
+      <div class="guard-tools">
+        <form id="check-form" class="form">
+          <h3>Check before you buy</h3>
+          <label>Where <input name="place" list="place-list" placeholder="e.g. Starbucks" autocomplete="off" enterkeyhint="next" required></label>
+          <label>Amount ($) <input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <button class="btn ghost" type="submit">Check</button>
+          <p id="check-result" class="check-result" role="status"></p>
+        </form>
+        <form id="guard-form" class="form">
+          <h3>Add a guard</h3>
+          <label>Place or habit <input name="place" list="place-list" placeholder="e.g. DoorDash or Coffee shops" autocomplete="off" required></label>
+          <div class="two">
+            <label>Max $ a month <input type="number" name="maxAmount" min="0" step="1" inputmode="numeric"></label>
+            <label>Max visits <input type="number" name="maxVisits" min="0" step="1" inputmode="numeric"></label>
+          </div>
+          <button class="btn" type="submit">Add guard</button>
+          <label class="check"><input type="checkbox" id="guard-auto"> Add guards automatically for places I go often</label>
+        </form>
+      </div>
+      <datalist id="place-list"></datalist>
+    </article>
 
     <div class="grid-2">
       <article class="card">
@@ -133,6 +163,36 @@
     <div class="tiles" id="savings-tiles"></div>
     <div class="grid-2">
       <article class="card">
+        <h2>Your pay</h2>
+        <p class="card-sub">Enter what lands in your account each payday and get a savings amount you can keep up.</p>
+        <form id="income-form" class="form">
+          <label>Take-home pay per paycheck ($) <input type="number" name="pay" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 2150"></label>
+          <label>How often you're paid <select name="frequency">
+            <option value="weekly">Every week</option>
+            <option value="biweekly">Every 2 weeks (biweekly)</option>
+            <option value="semimonthly">Twice a month</option>
+            <option value="monthly">Once a month</option>
+          </select></label>
+          <label>Yearly salary before tax ($, optional) <input type="number" name="salary" min="0" step="1" inputmode="numeric" placeholder="e.g. 68000"></label>
+          <button class="btn" type="submit">Work out my savings</button>
+        </form>
+        <div id="pay-detected"></div>
+      </article>
+      <article class="card">
+        <div class="coach-head">
+          <h2>What to save each paycheck</h2>
+          <span class="pill" id="plan-source">Suggested</span>
+        </div>
+        <div id="plan-out"></div>
+        <div id="plan-ai-out" class="coach-output"></div>
+        <div class="row wrap" id="plan-actions">
+          <button class="btn ghost small" id="plan-ai" type="button">Ask Claude to fine-tune</button>
+          <button class="btn ghost small" id="plan-use" type="button">Use as my monthly target</button>
+        </div>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card">
         <h2>Savings account balance</h2>
         <p class="card-sub">Every balance you've logged, with your goal marked</p>
         <div id="savings-chart" class="chart"></div>
@@ -198,12 +258,30 @@
         </div>
       </article>
     </div>
+    <article class="card">
+      <div class="coach-head">
+        <h2>Bank accounts</h2>
+        <span class="pill" id="bank-env">Plaid</span>
+      </div>
+      <div id="bank"></div>
+    </article>
   </section>
 
   <div id="dialog" class="dialog" hidden>
     <div class="dialog-box" role="alertdialog" aria-modal="true" aria-labelledby="dialog-msg">
       <p id="dialog-msg"></p>
+      <input id="dialog-input" class="dialog-input" autocomplete="off" hidden>
       <div class="row end"><button class="btn ghost" id="dialog-no" type="button">Cancel</button><button class="btn" id="dialog-yes" type="button">OK</button></div>
+    </div>
+  </div>
+  <div id="strike" class="strike" hidden>
+    <div class="strike-box" role="alertdialog" aria-modal="true" aria-labelledby="strike-title">
+      <div class="strike-icon" aria-hidden="true">⛔</div>
+      <h2 id="strike-title"></h2>
+      <div id="strike-body"></div>
+      <label for="strike-input">Type <strong id="strike-word"></strong> to continue</label>
+      <input id="strike-input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+      <button class="btn danger-solid" id="strike-ack" type="button" disabled>I understand</button>
     </div>
   </div>
   <div id="tooltip" class="tooltip" role="status" hidden></div>
