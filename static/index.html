@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aaron's Spending Tracker</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="topbar">
+    <div>
+      <h1>Spending Tracker</h1>
+      <p class="sub" id="subtitle">Track spending, stay under your limit, keep saving.</p>
+    </div>
+    <div class="topbar-actions">
+      <label class="sr" for="month-select">Month</label>
+      <select id="month-select"></select>
+      <button class="btn ghost" id="notify-btn" type="button">Enable alerts</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="overview">Overview</button>
+    <button role="tab" class="tab" data-tab="transactions">Transactions</button>
+    <button role="tab" class="tab" data-tab="savings">Savings</button>
+    <button role="tab" class="tab" data-tab="settings">Budgets &amp; settings</button>
+  </nav>
+
+  <div id="alerts" class="alerts" aria-live="polite"></div>
+
+  <!-- OVERVIEW -->
+  <section class="panel active" id="tab-overview">
+    <div class="empty-state" id="empty-state" hidden>
+      <h2>No spending yet</h2>
+      <p>Import a CSV from your bank, add transactions by hand, or load demo data to see how it works.</p>
+      <div class="row">
+        <button class="btn" data-goto="transactions" type="button">Add transactions</button>
+        <button class="btn ghost" id="demo-btn" type="button">Load demo data</button>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="grid-2">
+      <article class="card">
+        <h2>Spending by category</h2>
+        <p class="card-sub">This month, with each category's budget marked</p>
+        <div id="category-chart" class="chart"></div>
+      </article>
+      <article class="card">
+        <h2>Spending this month vs. your limit</h2>
+        <p class="card-sub">Cumulative spending against an even pace to your monthly limit</p>
+        <div id="pace-chart" class="chart"></div>
+      </article>
+    </div>
+
+    <div class="grid-2">
+      <article class="card">
+        <h2>What to cut down</h2>
+        <p class="card-sub">Ranked by how much you could save</p>
+        <ol id="cuts" class="cuts"></ol>
+      </article>
+      <article class="card coach">
+        <div class="coach-head">
+          <h2>AI savings coach</h2>
+          <span class="pill" id="coach-source">Built-in tips</span>
+        </div>
+        <div id="coach-output" class="coach-output"></div>
+        <form id="coach-form" class="coach-form">
+          <label class="sr" for="coach-q">Ask the coach</label>
+          <input id="coach-q" placeholder="Ask anything, e.g. How do I save $500 more this month?" autocomplete="off">
+          <button class="btn" type="submit">Ask</button>
+        </form>
+        <button class="btn ghost small" id="coach-refresh" type="button">Get fresh advice</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS -->
+  <section class="panel" id="tab-transactions">
+    <div class="grid-2">
+      <article class="card">
+        <h2>Add a transaction</h2>
+        <form id="tx-form" class="form">
+          <label>Date <input type="date" name="date" required></label>
+          <label>Description <input name="desc" placeholder="e.g. Starbucks" required></label>
+          <label>Amount ($) <input type="number" name="amount" step="0.01" min="0.01" required></label>
+          <label>Category <select name="category"><option value="">Auto-detect</option></select></label>
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Import from your bank</h2>
+        <p class="card-sub">Export transactions as CSV from your bank's website. Columns named
+          <em>date</em>, <em>description</em> (or <em>name</em>/<em>merchant</em>) and <em>amount</em>
+          (or <em>debit</em>/<em>credit</em>) are detected automatically. Income and transfers are skipped.</p>
+        <input type="file" id="csv-input" accept=".csv,text/csv">
+        <p id="import-result" class="muted"></p>
+      </article>
+    </div>
+    <article class="card">
+      <div class="table-head">
+        <h2>Transactions</h2>
+        <div class="row">
+          <label class="sr" for="tx-search">Search</label>
+          <input id="tx-search" placeholder="Search…">
+          <label class="sr" for="tx-cat-filter">Category</label>
+          <select id="tx-cat-filter"><option value="">All categories</option></select>
+        </div>
+      </div>
+      <p class="card-sub">Change a category and similar transactions will be categorized that way from now on.</p>
+      <div class="table-wrap"><table id="tx-table"><thead><tr>
+        <th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th></th>
+      </tr></thead><tbody></tbody></table></div>
+    </article>
+  </section>
+
+  <!-- SAVINGS -->
+  <section class="panel" id="tab-savings">
+    <div class="tiles" id="savings-tiles"></div>
+    <div class="grid-2">
+      <article class="card">
+        <h2>Savings account balance</h2>
+        <p class="card-sub">Every balance you've logged, with your goal marked</p>
+        <div id="savings-chart" class="chart"></div>
+        <form id="snapshot-form" class="form inline">
+          <label>Date <input type="date" name="date" required></label>
+          <label>Balance ($) <input type="number" name="balance" step="0.01" min="0" required></label>
+          <button class="btn" type="submit">Log balance</button>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Level &amp; rewards</h2>
+        <div id="level"></div>
+        <h3>Badges</h3>
+        <ul id="badges" class="badges"></ul>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <h2>Your personal rewards</h2>
+        <p class="card-sub">Promise yourself a treat when your savings hit a number, and keep it guilt-free.</p>
+        <ul id="rewards" class="rewards"></ul>
+        <form id="reward-form" class="form inline">
+          <label>When savings reach ($) <input type="number" name="threshold" min="1" step="1" required></label>
+          <label>I'll treat myself to <input name="label" placeholder="e.g. Concert tickets" required></label>
+          <button class="btn" type="submit">Add reward</button>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Keep it going</h2>
+        <div id="savings-nudges" class="nudges"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="tab-settings">
+    <div class="grid-2">
+      <article class="card">
+        <h2>Spending limits</h2>
+        <form id="budget-form" class="form">
+          <label>Monthly spending limit ($) <input type="number" name="monthlyLimit" min="0" step="1"></label>
+          <label>Warn me at (% of a limit) <input type="number" name="warnAt" min="10" max="100" step="5"></label>
+          <h3>Category limits</h3>
+          <div id="category-budgets" class="cat-budgets"></div>
+          <button class="btn" type="submit">Save limits</button>
+        </form>
+      </article>
+      <article class="card">
+        <h2>Savings goals</h2>
+        <form id="savings-form" class="form">
+          <label>Savings goal ($) <input type="number" name="goal" min="0" step="1"></label>
+          <label>Monthly savings target ($) <input type="number" name="monthlyTarget" min="0" step="1"></label>
+          <label>Savings account interest (APY %) <input type="number" name="apy" min="0" max="20" step="0.01"></label>
+          <button class="btn" type="submit">Save goals</button>
+        </form>
+        <h2 class="spaced">Your data</h2>
+        <p class="card-sub">Everything is stored in this browser. Back it up now and then.</p>
+        <div class="row wrap">
+          <button class="btn ghost" id="export-btn" type="button">Download backup</button>
+          <label class="btn ghost file-btn">Restore backup<input type="file" id="restore-input" accept=".json" hidden></label>
+          <button class="btn ghost" id="demo-btn-2" type="button">Load demo data</button>
+          <button class="btn danger" id="reset-btn" type="button">Delete all data</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
